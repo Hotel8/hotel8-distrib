@@ -663,6 +663,7 @@ pub async fn push_ari(
         let horizon = today + chrono::Duration::days(30);
         let inv = state
             .pms_client
+            .for_tenant(env_id)
             .get_inventory(pid, &today.to_string(), &horizon.to_string())
             .await
             .map_err(|e| {
@@ -935,6 +936,7 @@ pub async fn receive_reservation(
     // match exists. The channel booking reference travels in source_code.
     let created = state
         .pms_client
+        .for_tenant(env_id)
         .create_reservation(
             property_id,
             &serde_json::json!({
@@ -1033,6 +1035,7 @@ pub async fn update_channel_reservation(
             let pid: uuid::Uuid = b.get("property_id");
             state
                 .pms_client
+                .for_tenant(env_id)
                 .cancel_reservation(pid, res_id)
                 .await
                 .map_err(|e| (StatusCode::BAD_GATEWAY, format!("PMS cancel failed: {e}")))?;
@@ -1181,6 +1184,7 @@ pub async fn get_channel_property_content(
     // B1: room types via the PMS HTTP API.
     let rts = state
         .pms_client
+        .for_tenant(env_id)
         .list_room_types(property_id)
         .await
         .map_err(|e| {
@@ -1264,6 +1268,7 @@ pub async fn get_channel_ari(
     let property_id = uuid::Uuid::parse_str(&property_code).unwrap_or_default();
     let inv = state
         .pms_client
+        .for_tenant(env_id)
         .get_inventory(property_id, start, end)
         .await
         .map_err(|e| {
